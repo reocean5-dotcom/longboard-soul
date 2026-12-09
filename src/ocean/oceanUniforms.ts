@@ -22,7 +22,7 @@ export function syncWaveUniforms(u: WaveUniforms, ws: WaveSystem) {
   for (let i = 0; i < MAX_BREAKERS * 3; i++) u.uB.value[i].set(P[i * 4], P[i * 4 + 1], P[i * 4 + 2], P[i * 4 + 3]);
   const g = ws.globals;
   u.uBG0.value.set(g.peelLen, g.behindLen, g.shoulderLen, g.pocketLen);
-  u.uBG1.value.set(g.slopeMin, g.boreSlope, 0, 0);
+  u.uBG1.value.set(g.slopeMin, g.boreSlope, g.lipLen, 0);
   u.uTime.value = ws.time;
   void WAVE_STRIDE;
 }

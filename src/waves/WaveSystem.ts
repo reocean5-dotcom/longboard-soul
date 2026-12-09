@@ -64,7 +64,7 @@ export class WaveSystem {
     this.peelDir = dir === 'right' ? -1 : 1;
     this.globals = {
       peelLen: this.spot.peelLen, behindLen: this.spot.behindLen, shoulderLen: this.spot.shoulderLen,
-      pocketLen: this.spot.pocketLen, slopeMin: this.spot.slopeMin, boreSlope: this.spot.boreSlope,
+      pocketLen: this.spot.pocketLen, slopeMin: this.spot.slopeMin, boreSlope: this.spot.boreSlope, lipLen: this.spot.lipLen,
     };
     this.gerstner = buildGerstner(session.condition, this.face, session.period, session.seed);
   }

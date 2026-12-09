@@ -13,6 +13,7 @@ export interface AutopilotOptions {
   takeoffPsi?: number;
   paddleStart?: number; // start paddling when the crest is this close (m)
   bottomU?: number; bottomPsi?: number; dropPsi?: number; dropMax?: number;
+  noseWarn?: number; driftWarn?: number;
   catchU?: number; catchUMax?: number; catchHold?: number; lineupAlong?: number;
 }
 
@@ -118,7 +119,10 @@ export class Autopilot {
     if (stable && s > 0.5 && s < this.opts.pocketTarget + 3 && b.speed > 4) this.trimT += dt; else this.trimT = Math.max(0, this.trimT - dt * 2);
     this.stepT -= dt;
     const nr = this.opts.noseride;
-    const danger = !this.opts.aggressive && (r.balance.margin > 0.55 || b.noseClearance < -0.015 || s > this.opts.pocketTarget + 12);
+    const atNose = feet.lead().x > 1.0;
+    // a noserider feels the tail loosen and the nose start to dip before it buries: back off early
+    const noseWarn = atNose && (b.noseClearance < (this.opts.noseWarn ?? 0.028) || s > this.opts.pocketTarget + (this.opts.driftWarn ?? 99));
+    const danger = !this.opts.aggressive && (r.balance.margin > 0.55 || b.noseClearance < -0.015 || noseWarn || s > this.opts.pocketTarget + 12);
     if (nr !== 'none' && this.stepT <= 0) {
       if (danger && feet.lead().x > 0.2) {
         inp.stepBack = true; this.stepT = 0.45;

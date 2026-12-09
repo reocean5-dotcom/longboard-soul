@@ -18,7 +18,10 @@ function hint(): string {
   switch (r.state) {
     case 'sitting': return `${key(k.paddle)} 패들링 시작 · ${key(k.left)}/${key(k.right)} 방향`;
     case 'prone': {
-      if (r.catchable()) return `파도가 들어 올립니다 — ${key(k.paddle)} 누르고 있다가 다시 눌러 테이크오프`;
+      const ci = r.catchInfo();
+      if (ci.ready) return `지금 ${key(k.paddle)}! 테이크오프`;
+      if (ci.tooLate) return '너무 가파릅니다 — 늦은 테이크오프는 실패해요';
+      if (ci.onFace || ci.approaching) return `파도가 옵니다 — ${key(k.paddle)} 계속 눌러 속도를 내세요`;
       return `${key(k.paddle)} 패들링 · ${key(k.left)}/${key(k.right)} 방향 · ${key(k.stepFwd)}/${key(k.stepBack)} 몸 위치`;
     }
     case 'popup': return '테이크오프!';
@@ -64,6 +67,7 @@ export function Hud() {
           )}
           {showTrick && <div className="toast trick">{TRICK_KO[lastTrick.name] ?? lastTrick.name}</div>}
           {showEvent && <div className="toast event">{lastEvent.text}</div>}
+          {r.state === 'prone' && <TakeoffGuide />}
           <div className="hud-bl">
             <div className="hint">{hint()}</div>
             <div className="meters">
@@ -76,6 +80,23 @@ export function Hud() {
         </div>
       )}
     </>
+  );
+}
+
+function TakeoffGuide() {
+  const sim = runtime.sim; if (!sim) return null;
+  const ci = sim.rider.catchInfo();
+  if (!ci.onFace && !ci.approaching) return null;
+  const k = useStore.getState().settings.keys.paddle.replace(/^Key/, '');
+  const fill = Math.min(1, ci.speedRatio / 1.0);
+  const label = ci.ready ? `지금 ${k}!` : ci.tooLate ? '늦었어요' : ci.catching ? '잡는 중…' : ci.onFace ? '속도 부족 — 패들' : '파도 접근 중 — 패들 시작';
+  const cls = ci.ready ? 'go' : ci.tooLate ? 'late' : ci.catching ? 'near' : '';
+  return (
+    <div className={'takeoff ' + cls}>
+      <b>{label}</b>
+      <div className="tbar"><i style={{ width: `${Math.round(fill * 100)}%` }} /><em style={{ left: `${Math.round(ci.need * 100)}%` }} /></div>
+      <span>보드 속도 {Math.round(ci.speedRatio * 100)}% / 파도 속도 (필요 {Math.round(ci.need * 100)}%)</span>
+    </div>
   );
 }
 

@@ -48,7 +48,9 @@ describe('noseriding (spec 10)', () => {
     const sc = { sAhead: 4, uFrac: 0.7 };
     const careful = runPocketNoseride('hang10', 16, sc);
     const reckless = runPocketNoseride('hang10', 16, sc, { aggressive: true });
-    console.log(`[recovery] careful rider fell at t=${careful.sim.time.toFixed(1)} s (${careful.end}), reckless at t=${reckless.sim.time.toFixed(1)} s (${reckless.end})`);
+    console.log(`[recovery] careful rider: t=${careful.sim.time.toFixed(1)} s, state ${careful.state} (${careful.end ?? 'riding'}); reckless: t=${reckless.sim.time.toFixed(1)} s (${reckless.end})`);
+    expect(reckless.state).toBe('wipeout');
+    expect(careful.state).not.toBe('wipeout');
     expect(careful.sim.time).toBeGreaterThan(reckless.sim.time + 1);
   });
 

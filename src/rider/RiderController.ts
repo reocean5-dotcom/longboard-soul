@@ -63,6 +63,19 @@ export class RiderController {
     return onFace && b.speed > 1.6 && vz > CATCH_SPEED_RATIO * this.waveCelerity && cw.waveHeight > 0.03;
   }
 
+  /** Takeoff guide for the HUD: where the rider stands relative to the catch conditions. */
+  catchInfo() {
+    const b = this.board, cw = b.centerWave;
+    const has = cw.dominantWave >= 0 && cw.waveHeight > 0.03;
+    const onFace = has && cw.crestDistance > 0.3 * cw.faceWidth && cw.crestDistance < 3.2 * cw.faceWidth + 1 && cw.slopeZ < -0.05;
+    // the next crest is coming (its height at the board is still ~0 before it arrives)
+    const approaching = cw.dominantWave >= 0 && !onFace && cw.crestDistance > 0 && cw.crestDistance < 25;
+    const speedRatio = Math.max(0, b.linearVelocity.z) / Math.max(0.5, this.waveCelerity);
+    const tooLate = onFace && (cw.breakingIntensity > 0.85 || cw.waveSlope > 1.1);
+    const ready = this.catchT > 0.25 && !tooLate;
+    return { has, onFace, approaching, speedRatio, need: CATCH_SPEED_RATIO, ready, tooLate, catching: this.catchT > 0 };
+  }
+
   waveCelerity = 4;
   update(dt: number, inp: InputState, load: RiderLoad, ctx: { peelDir: number; celerity: number }) {
     this.waveCelerity = ctx.celerity;

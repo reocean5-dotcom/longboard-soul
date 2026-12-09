@@ -11,7 +11,7 @@ export const WAVE_GLSL = /* glsl */ `
 uniform vec4 uG[${MAX_GERSTNER * 2}];
 uniform vec4 uB[${MAX_BREAKERS * 3}];
 uniform vec4 uBG0; // peelLen, behindLen, shoulderLen, pocketLen
-uniform vec4 uBG1; // slopeMin, boreSlope, -, -
+uniform vec4 uBG1; // slopeMin, boreSlope, lipLen, -
 uniform float uTime;
 
 vec3 gerstnerDisp(vec2 p0, out vec3 nrm) {
@@ -90,7 +90,7 @@ vec3 breakerFoam(int i, vec2 p) {
   float breaking = brk * xF * D * exp(-(s / 3.5) * (s / 3.5)) * exp(-qa * qa) + b * 0.5 * D * xF * exp(-(u / 1.5) * (u / 1.5));
   float ww = b * xF * D * (u < 0.0 ? exp(u / 8.0) : exp(-u / 2.0)) * (0.5 + 0.5 * exp(min(s, 0.0) / 25.0));
   float ul = (u - 0.3 * Lf) / (0.8 * Lf + 0.3);
-  float lip = brk * clamp(1.0 - sp / 7.0, 0.0, 1.0) * smoothstep(-1.5, 0.0, s) * exp(-ul * ul) * D * xF;
+  float lip = brk * clamp(1.0 - sp / uBG1.z, 0.0, 1.0) * smoothstep(-1.5, 0.0, s) * exp(-ul * ul) * D * xF;
   return vec3(clamp(ww, 0.0, 1.0), clamp(breaking, 0.0, 1.0), lip);
 }
 

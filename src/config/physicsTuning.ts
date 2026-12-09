@@ -4,7 +4,7 @@ export const TUNING = {
   /** planing pressure coefficient (dimensionless, ~ CL of a planing plate) */
   planingCp: 1.25,
   /** planing-lift multiplier on the nose stations (nose concave of a classic log) */
-  noseConcave: 2.6,
+  noseConcave: 3.0,
   /** linear heave damping, N per (m/s) per m^2 of wetted area */
   heaveDamping: 700,
   /** quadratic slam coefficient */

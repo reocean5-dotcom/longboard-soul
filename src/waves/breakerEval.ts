@@ -14,6 +14,8 @@ export const MAX_BREAKERS = 6;
 
 export interface BreakerGlobals {
   peelLen: number; behindLen: number; shoulderLen: number; pocketLen: number; slopeMin: number; boreSlope: number;
+  /** length (m) down the line over which the curl/lip is thrown ahead of the break point */
+  lipLen: number;
 }
 
 export function breakerEta(P: Float32Array, o: number, g: BreakerGlobals, x: number, z: number): number {
@@ -76,6 +78,6 @@ export function breakerFields(P: Float32Array, o: number, g: BreakerGlobals, x: 
   out.breaking = clamp(breaking, 0, 1);
   out.whitewater = clamp(ww, 0, 1);
   const ul = (u - 0.3 * Lf) / (0.8 * Lf + 0.3);
-  out.lip = brk * clamp(1 - sp / 7, 0, 1) * smoothstep(-1.5, 0, s) * Math.exp(-ul * ul) * D * xF * (amp0 > 1e-4 ? 1 : 0);
+  out.lip = brk * clamp(1 - sp / g.lipLen, 0, 1) * smoothstep(-1.5, 0, s) * Math.exp(-ul * ul) * D * xF * (amp0 > 1e-4 ? 1 : 0);
   out.u = u; out.s = s; out.Lf = Lf; out.A = A; out.inBroken = b;
 }

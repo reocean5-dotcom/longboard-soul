@@ -70,7 +70,8 @@ export class FootPlacementSystem {
 
   /** One crossstep toward the nose (+1) or tail (-1). Returns false if not possible now. */
   step(dir: 1 | -1, speedFactor = 1): boolean {
-    if (this.swinging() || this.blocked) return false;
+    // instability blocks walking forward; stepping back (the recovery move) is still possible
+    if (this.swinging() || (this.blocked && dir > 0)) return false;
     const lead = this.lead(), trail = this.trail();
     const dur = 0.3 / speedFactor;
     if (dir > 0) {
@@ -90,7 +91,8 @@ export class FootPlacementSystem {
       return true;
     }
     // backward
-    if (lead.toesOver > 0.05 || trail.toesOver > 0.05) { this.setToes(false); return true; }
+    // toes come off the nose as the foot starts moving back (one motion, not two)
+    if (lead.toesOver > 0.05 || trail.toesOver > 0.05) this.setToes(false);
     if (lead.x - trail.x < 0.15) {
       this.startSwing(lead, Math.max(trail.x - STEP_LEN * 0.8, TAIL_MIN), 0, 1.3, dur);
       return true;

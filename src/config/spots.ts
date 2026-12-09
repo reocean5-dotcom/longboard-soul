@@ -28,6 +28,8 @@ export interface SpotConfig {
   /** max face slope (rise/run) in the pocket for a waist-high wave */
   slopeMax: number;
   slopeMin: number;
+  /** curl length down the line (m): how far ahead of the break point the lip still covers the tail */
+  lipLen: number;
   boreSlope: number;
   zSpawn: number;
   zShore: number;
@@ -43,7 +45,7 @@ export const SPOTS: Record<SpotId, SpotConfig> = {
     xPeak: 0, peelLen: 230, behindLen: 30, shoulderLen: 70, pocketLen: 9,
     peelRatio: 1.0, sectionAmp: 0.12, sectionLen: 55,
     depth: { dShelf: 0.55, zShelf: 10, slope: 0.05, dDeep: 8 },
-    slopeMax: 0.62, slopeMin: 0.1, boreSlope: 0.3,
+    slopeMax: 0.62, slopeMin: 0.1, lipLen: 11, boreSlope: 0.3,
     zSpawn: -170, zShore: 190,
     waterDeep: '#123D49', waterShallow: '#3f9e8c',
   },
@@ -54,7 +56,7 @@ export const SPOTS: Record<SpotId, SpotConfig> = {
     xPeak: 0, peelLen: 120, behindLen: 40, shoulderLen: 45, pocketLen: 6,
     peelRatio: 1.4, sectionAmp: 0.3, sectionLen: 30,
     depth: { dShelf: 0.6, zShelf: 10, slope: 0.06, dDeep: 8 },
-    slopeMax: 0.68, slopeMin: 0.1, boreSlope: 0.32, zSpawn: -170, zShore: 150,
+    slopeMax: 0.68, slopeMin: 0.1, lipLen: 11, boreSlope: 0.32, zSpawn: -170, zShore: 150,
     waterDeep: '#15485a', waterShallow: '#46a9a0',
   },
   noosa: {
@@ -64,7 +66,7 @@ export const SPOTS: Record<SpotId, SpotConfig> = {
     xPeak: 0, peelLen: 260, behindLen: 30, shoulderLen: 80, pocketLen: 10,
     peelRatio: 1.2, sectionAmp: 0.1, sectionLen: 60,
     depth: { dShelf: 0.55, zShelf: 10, slope: 0.045, dDeep: 8 },
-    slopeMax: 0.6, slopeMin: 0.1, boreSlope: 0.3, zSpawn: -170, zShore: 190,
+    slopeMax: 0.6, slopeMin: 0.1, lipLen: 11, boreSlope: 0.3, zSpawn: -170, zShore: 190,
     waterDeep: '#0f4a52', waterShallow: '#3fb3a0',
   },
   waikiki: {
@@ -74,7 +76,7 @@ export const SPOTS: Record<SpotId, SpotConfig> = {
     xPeak: 0, peelLen: 150, behindLen: 40, shoulderLen: 90, pocketLen: 12,
     peelRatio: 1.1, sectionAmp: 0.1, sectionLen: 70,
     depth: { dShelf: 0.6, zShelf: 10, slope: 0.035, dDeep: 8 },
-    slopeMax: 0.5, slopeMin: 0.1, boreSlope: 0.28, zSpawn: -170, zShore: 190,
+    slopeMax: 0.5, slopeMin: 0.1, lipLen: 11, boreSlope: 0.28, zSpawn: -170, zShore: 190,
     waterDeep: '#105466', waterShallow: '#4fc0b8',
   },
 };
