@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { runPocketNoseride, pocketTrimScenario, lineupAttempt } from '../src/debug/scenarios';
+import { runPocketNoseride, pocketTrimScenario, lineupAttempt, cueTakeoffAttempt } from '../src/debug/scenarios';
 import { Autopilot } from '../src/debug/Autopilot';
 import { FootPlacementSystem } from '../src/rider/FootPlacementSystem';
 import { BoardShape } from '../src/surfboard/BoardGeometry';
@@ -75,5 +75,16 @@ describe('noseriding (spec 10)', () => {
     console.log(`[takeoff] ${caught}/${n} caught, ${long}/${n} rides longer than 5 s`);
     expect(caught / n).toBeGreaterThanOrEqual(0.75);
     expect(long / n).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('a player who only follows the HUD takeoff cue catches most waves', () => {
+    let n = 0, caught = 0;
+    for (let set = 0; set < 4; set++) for (let k = 0; k < 5; k++) {
+      const r = cueTakeoffAttempt(set, k);
+      if (!r) continue;
+      n++; if (r.caught) caught++;
+    }
+    console.log(`[cue takeoff] ${caught}/${n} caught by following the HUD cue`);
+    expect(caught / n).toBeGreaterThanOrEqual(0.75);
   });
 });

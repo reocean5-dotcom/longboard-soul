@@ -2,6 +2,7 @@ import { Vector3, Matrix4 } from 'three';
 import { SurfSimulation } from '../physics/SurfSimulation';
 import { DEFAULT_SESSION, type SessionConfig } from '../config/session';
 import { Autopilot, type AutopilotOptions } from './Autopilot';
+import { emptyInput } from '../controls/InputState';
 
 /**
  * Reference scenario (spec 23): the rider is already up and trimming in the pocket of the first
@@ -79,4 +80,36 @@ export function lineupAttempt(set: number, k: number, ap: Partial<AutopilotOptio
   }
   const dur = rideEnd >= 0 ? rideEnd : rideStart >= 0 ? sim.time - rideStart : 0;
   return { caught: rideStart >= 0, duration: dur, end: rideEnd >= 0 ? end : rideStart >= 0 ? 'still riding' : sim.rider.lastEnd ?? 'missed', sim };
+}
+
+/**
+ * A player who only follows the HUD takeoff cue (no autopilot): sits in the lineup pointed at the beach,
+ * presses Space only while the cue says paddle, releases and presses Space again on "지금 Space!".
+ * Returns whether the pop-up happened.
+ */
+export function cueTakeoffAttempt(set: number, k: number, psiWant = 1.3) {
+  const sim = new SurfSimulation(DEFAULT_SESSION, { startTime: 0 });
+  const w = sim.wave.setWaves(set)[k];
+  if (!w) return null;
+  const lz = sim.lineupZ(); const P = new Float32Array(12); let t0 = w.spec.spawnT;
+  for (; t0 < w.tDeath; t0 += 0.1) { w.pack(t0, P, 0); if (P[0] > lz - 30) break; }
+  sim.time = t0; sim.wave.update(t0); sim.placeInLineup();
+  const pd = sim.wave.peelDir;
+  sim.board.reset(sim.board.position.clone(), -Math.atan2(Math.sin(psiWant), pd * Math.cos(psiWant)));
+  sim.rider.setState('sitting');
+  const f = new Vector3(); let rel = 0;
+  for (let i = 0; i < 25 * 120; i++) {
+    const inp = emptyInput(), r = sim.rider;
+    sim.board.forward(f);
+    inp.turn = Math.max(-1, Math.min(1, pd * 2 * (psiWant - Math.atan2(f.z, f.x * pd))));
+    const cw = sim.board.centerWave;
+    const cue = r.state === 'prone' ? r.catchInfo().cue : cw.dominantWave >= 0 && cw.crestDistance > 0 && cw.crestDistance <= 10 ? 'paddle' : 'wait';
+    inp.paddle = cue === 'paddle' || cue === 'go';
+    if (cue === 'go' && rel === 0) rel = 0.15;
+    if (rel > 0) { inp.paddle = false; rel -= sim.dt; if (rel <= 0) { inp.paddle = inp.paddlePressed = true; rel = -1; } }
+    sim.step(inp);
+    if (sim.rider.state === 'popup' || sim.rider.state === 'riding') return { caught: true };
+    if (sim.rider.state === 'wipeout') return { caught: false };
+  }
+  return { caught: false };
 }

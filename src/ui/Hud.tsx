@@ -16,12 +16,15 @@ function hint(): string {
   const r = sim.rider, k = useStore.getState().settings.keys;
   const key = (c: string) => c.replace(/^Key/, '').replace('ShiftLeft', 'Shift');
   switch (r.state) {
-    case 'sitting': return `${key(k.paddle)} 패들링 시작 · ${key(k.left)}/${key(k.right)} 방향`;
+    case 'sitting':
     case 'prone': {
       const ci = r.catchInfo();
-      if (ci.ready) return `지금 ${key(k.paddle)}! 테이크오프`;
-      if (ci.tooLate) return '너무 가파릅니다 — 늦은 테이크오프는 실패해요';
-      if (ci.onFace || ci.approaching) return `파도가 옵니다 — ${key(k.paddle)} 계속 눌러 속도를 내세요`;
+      if (ci.cue === 'go') return `지금 ${key(k.paddle)}! 한 번 떼었다가 다시 누르면 일어섭니다`;
+      if (ci.cue === 'late') return '너무 가파릅니다 — 늦은 테이크오프는 실패해요';
+      if (ci.cue === 'wait') return `파도를 기다리세요 — 해변 쪽을 보고, 가까워지면 ${key(k.paddle)} 패들`;
+      if (ci.cue === 'ease') return `파도보다 빨라요 — ${key(k.paddle)}를 잠깐 떼세요`;
+      if (ci.cue === 'paddle') return `${key(k.paddle)} 누르고 계속 패들!`;
+      if (r.state === 'sitting') return `${key(k.paddle)} 패들링 시작 · ${key(k.left)}/${key(k.right)} 방향`;
       return `${key(k.paddle)} 패들링 · ${key(k.left)}/${key(k.right)} 방향 · ${key(k.stepFwd)}/${key(k.stepBack)} 몸 위치`;
     }
     case 'popup': return '테이크오프!';
@@ -67,7 +70,7 @@ export function Hud() {
           )}
           {showTrick && <div className="toast trick">{TRICK_KO[lastTrick.name] ?? lastTrick.name}</div>}
           {showEvent && <div className="toast event">{lastEvent.text}</div>}
-          {r.state === 'prone' && <TakeoffGuide />}
+          {(r.state === 'prone' || r.state === 'sitting') && <TakeoffGuide />}
           <div className="hud-bl">
             <div className="hint">{hint()}</div>
             <div className="meters">
@@ -86,11 +89,11 @@ export function Hud() {
 function TakeoffGuide() {
   const sim = runtime.sim; if (!sim) return null;
   const ci = sim.rider.catchInfo();
-  if (!ci.onFace && !ci.approaching) return null;
+  if (ci.cue === 'none') return null;
   const k = useStore.getState().settings.keys.paddle.replace(/^Key/, '');
-  const fill = Math.min(1, ci.speedRatio / 1.0);
-  const label = ci.ready ? `지금 ${k}!` : ci.tooLate ? '늦었어요' : ci.catching ? '잡는 중…' : ci.onFace ? '속도 부족 — 패들' : '파도 접근 중 — 패들 시작';
-  const cls = ci.ready ? 'go' : ci.tooLate ? 'late' : ci.catching ? 'near' : '';
+  const fill = Math.min(1, ci.speedRatio);
+  const label = { go: `지금 ${k}!`, late: '늦었어요', wait: `기다리세요 · ${Math.max(0, Math.round(ci.crest - 10))} m`, ease: '너무 빨라요 — 잠깐 쉬기', paddle: ci.catching ? '잡는 중… 계속 패들' : '지금 패들!', none: '' }[ci.cue];
+  const cls = { go: 'go', late: 'late', wait: '', ease: 'near', paddle: 'near', none: '' }[ci.cue];
   return (
     <div className={'takeoff ' + cls}>
       <b>{label}</b>

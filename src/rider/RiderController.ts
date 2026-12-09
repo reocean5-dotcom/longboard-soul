@@ -20,7 +20,13 @@ export const FAILURE_LABEL: Record<FailureType, string> = {
  * it never moves the board directly.
  */
 /** fraction of the wave celerity the board must move shoreward with before a takeoff can succeed */
-export const CATCH_SPEED_RATIO = 0.72;
+export const CATCH = {
+  speedRatio: 0.72,
+  /** HUD cue: start paddling when the crest is this close (m) */
+  paddleAt: 10,
+  /** HUD cue: ease off when moving faster than this fraction of the wave before it arrives */
+  easeRatio: 0.9,
+};
 
 export class RiderController {
   state: RiderState = 'prone';
@@ -60,7 +66,7 @@ export class RiderController {
     const onFace = cw.crestDistance > 0.3 * cw.faceWidth && cw.crestDistance < 3.2 * cw.faceWidth + 1 && cw.slopeZ < -0.05;
     const vz = b.linearVelocity.z;
     // the face only carries the board if it already moves shoreward at a good fraction of the wave speed
-    return onFace && b.speed > 1.6 && vz > CATCH_SPEED_RATIO * this.waveCelerity && cw.waveHeight > 0.03;
+    return onFace && b.speed > 1.6 && vz > CATCH.speedRatio * this.waveCelerity && cw.waveHeight > 0.03;
   }
 
   /** Takeoff guide for the HUD: where the rider stands relative to the catch conditions. */
@@ -73,7 +79,14 @@ export class RiderController {
     const speedRatio = Math.max(0, b.linearVelocity.z) / Math.max(0.5, this.waveCelerity);
     const tooLate = onFace && (cw.breakingIntensity > 0.85 || cw.waveSlope > 1.1);
     const ready = this.catchT > 0.25 && !tooLate;
-    return { has, onFace, approaching, speedRatio, need: CATCH_SPEED_RATIO, ready, tooLate, catching: this.catchT > 0 };
+    const u = cw.crestDistance;
+    // what the player should do now: wait for the crest, paddle, ease off when outrunning it, pop up
+    const cue: 'none' | 'wait' | 'paddle' | 'ease' | 'go' | 'late' =
+      ready ? 'go' : tooLate ? 'late' : onFace ? 'paddle'
+        : !approaching ? 'none'
+        : u > CATCH.paddleAt ? 'wait'
+        : speedRatio > CATCH.easeRatio && u > 3 ? 'ease' : 'paddle';
+    return { has, onFace, approaching, speedRatio, need: CATCH.speedRatio, ready, tooLate, catching: this.catchT > 0, crest: u, cue };
   }
 
   waveCelerity = 4;
