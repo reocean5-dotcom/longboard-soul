@@ -97,3 +97,15 @@ kbd { background: rgba(248,245,237,0.16); border-radius: 4px; padding: 1px 7px; 
 .takeoff.go { background: rgba(30,90,80,.75); }
 .takeoff.go b { color: #fff; font-size: 26px; }
 .takeoff.late b { color: #E5A477; }
+
+.tc { position: fixed; inset: 0; pointer-events: none; z-index: 7; user-select: none; -webkit-user-select: none; }
+.tc-btn { pointer-events: auto; touch-action: none; min-width: 56px; min-height: 48px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.35); background: rgba(10,24,30,.45); color: #F3EEE3; font-size: 14px; -webkit-tap-highlight-color: transparent; }
+.tc-btn:active { background: rgba(114,184,173,.75); }
+.tc-btn.big { min-width: 76px; min-height: 76px; font-size: 22px; }
+.tc-btn.wide { width: 100%; font-size: 17px; }
+.tc-left { position: absolute; left: 16px; bottom: 70px; display: flex; gap: 12px; }
+.tc-right { position: absolute; right: 16px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; width: min(330px, 52vw); }
+.tc-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tc-row .tc-btn { min-width: 0; padding: 8px 4px; font-size: 13px; }
+.tc-top { position: absolute; right: 16px; top: 44px; display: flex; gap: 8px; }
+.focus-hint { position: fixed; left: 50%; top: 46%; transform: translateX(-50%); z-index: 8; padding: 14px 22px; border-radius: 12px; border: 0; background: rgba(10,24,30,.8); color: #F3EEE3; font-size: 16px; }

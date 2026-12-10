@@ -21,6 +21,7 @@ export class InputManager {
 
   attach(target: Window) {
     const kd = (e: KeyboardEvent) => {
+      this.sawKey = true;
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       const a = this.codeToAction.get(e.code);
       if (!a && e.code !== 'F2') return;
@@ -38,6 +39,17 @@ export class InputManager {
     target.addEventListener('mousemove', mm);
     return () => { target.removeEventListener('keydown', kd); target.removeEventListener('keyup', ku); target.removeEventListener('blur', blur); target.removeEventListener('mousemove', mm); };
   }
+
+  /** On-screen (touch) buttons press the same bound keys as the keyboard. */
+  virtualDown(a: Action) {
+    const code = this.settings.keys[a];
+    if (!this.down.has(code)) this.pressed.add(code);
+    this.down.add(code);
+    if (['camera', 'toggleUI', 'pause'].includes(a)) this.onAction?.(a);
+  }
+  virtualUp(a: Action) { this.down.delete(this.settings.keys[a]); }
+  /** true once any key has reached this page (keyboard focus is inside the game) */
+  sawKey = false;
 
   private isDown(a: Action) { const c = this.settings.keys[a]; return this.down.has(c) || (a === 'tail' && this.down.has('ShiftRight')); }
   private wasPressed(a: Action) { return this.pressed.has(this.settings.keys[a]); }

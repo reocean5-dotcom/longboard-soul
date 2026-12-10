@@ -5,6 +5,7 @@ import { InputManager } from './controls/InputManager';
 import { GameCanvas } from './render/GameCanvas';
 import { TitleScreen, SpotsScreen, SetupScreen, BoardRoom, RidesScreen, SettingsScreen } from './ui/Menus';
 import { Hud, PauseMenu, DebugPanel } from './ui/Hud';
+import { TouchControls, FocusHint } from './ui/TouchControls';
 
 const params = new URLSearchParams(location.search);
 const VERIFY = params.get('verify') === 'surface';
@@ -43,7 +44,7 @@ export function App() {
       {screen === 'board' && <div className="overlay dim"><BoardRoom /></div>}
       {screen === 'rides' && <div className="overlay dim"><RidesScreen /></div>}
       {screen === 'settings' && <div className="overlay dim"><SettingsScreen /></div>}
-      {screen === 'surf' && <><Hud /><PauseMenu /></>}
+      {screen === 'surf' && <><Hud /><TouchControls /><FocusHint /><PauseMenu /></>}
       <DebugPanel />
     </div>
   );
